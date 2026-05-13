@@ -5847,6 +5847,260 @@ body{
 
 /* === end v54 === */
 
+
+/* ====================================================================
+   ============ v55 — TALL LAYOUT · PAGE SCROLL · CAL MARKERS =========
+   1. Left chat: 2x taller (min-height 280→560, chat-list 100→280)
+   2. Phone screens: 2x taller (560→1120px) — full messages visible
+   3. Left-stack: flow naturally (no sticky/max-height) — page scrolls
+   4. Voice section: rule-candidate callout styling
+   5. Calendar: clear start/end DOT markers + 30-char hint
+   ==================================================================== */
+
+/* ----------------------------------------------------------------- */
+/* 1. PAGE-LEVEL SCROLL ENABLEMENT                                    */
+/*    Left-stack flows with page; right-only stays compact-sticky     */
+/* ----------------------------------------------------------------- */
+
+.left-stack{
+  position: static !important;
+  max-height: none !important;
+  overflow: visible !important;
+  align-self: stretch !important;
+}
+
+/* Make sure html/body don't trap scroll */
+html, body{
+  overflow-x: hidden;
+  overflow-y: auto !important;
+  min-height: 100vh;
+}
+
+/* Layout-grid: align items to start so columns can have different heights */
+.layout-grid{
+  align-items: start !important;
+}
+
+/* ----------------------------------------------------------------- */
+/* 2. CHAT PANEL — 2x taller                                          */
+/* ----------------------------------------------------------------- */
+
+.panel.chat,
+.chat{
+  flex: 0 0 auto !important;
+  min-height: 600px !important;     /* was 280 → ~2.1x */
+  height: 600px !important;
+}
+.panel.chat .p-body{
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.chat-list{
+  flex: 1 !important;
+  min-height: 360px !important;     /* was 100 → 3.6x */
+  max-height: none !important;
+  overflow-y: auto;
+}
+
+/* When collapsed, allow collapse to override the height */
+.panel.chat.collapsed{
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* ----------------------------------------------------------------- */
+/* 3. PHONE SCREENS — 2x taller                                       */
+/* ----------------------------------------------------------------- */
+
+.cat-card.phone{
+  height: 1120px !important;         /* was 560 → 2x */
+}
+.phone-screen{
+  height: 100% !important;
+}
+
+/* Phone messages area fills available space — no internal cap */
+.cat-list.phone-messages{
+  flex: 1 !important;
+  max-height: none !important;
+  overflow-y: auto;
+}
+
+/* ----------------------------------------------------------------- */
+/* 4. VOICE RULE CALLOUT — explanation banner                         */
+/* ----------------------------------------------------------------- */
+
+.voice-rule-callout{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  margin: 0 0 22px;
+  background: linear-gradient(135deg,
+    rgba(46,146,105,0.10) 0%,
+    rgba(46,146,105,0.05) 50%,
+    rgba(46,146,105,0.10) 100%);
+  border: 1px solid rgba(46,146,105,0.32);
+  border-left: 3px solid #2E9269;
+  border-radius: 8px;
+  position: relative;
+}
+.voice-rule-callout .vrc-icon{
+  font-size: 22px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1));
+  animation: vrcPulse 2.8s ease-in-out infinite;
+}
+@keyframes vrcPulse{
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+.voice-rule-callout .vrc-text{
+  flex: 1;
+  font-family: var(--font-primary);
+  font-size: 14px;
+  font-weight: 600;
+  color: #1F1A0E;
+  letter-spacing: -0.012em;
+  line-height: 1.5;
+}
+.voice-rule-callout .vrc-text strong{
+  color: #1F6A4A;
+  font-weight: 800;
+}
+.voice-rule-callout .vrc-arrow{
+  display: inline-block;
+  margin: 0 4px;
+  font-weight: 900;
+  color: #2E9269;
+  font-size: 16px;
+}
+.voice-rule-callout .vrc-link{
+  display: inline-block;
+  padding: 2px 9px;
+  background: linear-gradient(180deg, #2E9269, #1F6A4A);
+  color: #FFFFFF;
+  font-weight: 900;
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(46,146,105,0.35);
+  margin: 0 3px;
+}
+
+/* ----------------------------------------------------------------- */
+/* 5. CALENDAR — clear start/end markers (dot indicators)             */
+/* ----------------------------------------------------------------- */
+
+/* Make .cb element position-relative so ::before/::after anchor */
+.cb{
+  position: relative;
+}
+
+/* Stronger cap rounding + leave room for the dot marker */
+.cb.on.is-start{
+  border-radius: 999px 0 0 999px !important;
+  margin-left: 4px !important;
+}
+.cb.on.is-end{
+  border-radius: 0 999px 999px 0 !important;
+  margin-right: 4px !important;
+}
+
+/* Start dot — sits at the left edge of the start day's bar */
+.cb.on.is-start::before{
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.85);
+  z-index: 3;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.2), 0 0 8px rgba(0,0,0,0.4);
+}
+.cb-talk.on.is-start::before{ background: #5C8AD0; }
+.cb-play.on.is-start::before{ background: #E8C25D; }
+.cb-rule.on.is-start::before{ background: #4DAA80; }
+
+/* End dot — at the right edge of the end day's bar */
+.cb.on.is-end::after{
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.85);
+  z-index: 3;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.2), 0 0 8px rgba(0,0,0,0.4);
+}
+.cb-talk.on.is-end::after{ background: #5C8AD0; }
+.cb-play.on.is-end::after{ background: #E8C25D; }
+.cb-rule.on.is-end::after{ background: #4DAA80; }
+
+/* Small "START/END" badge above the date number on start days */
+.cal-cell:has(.cb.on.is-start) .cal-d::after,
+.cal-cell:has(.cb.on.is-end) .cal-d::after{
+  content: '';
+}
+
+/* Add subtle highlight on start/end day cells */
+.cal-cell:has(.cb.on.is-start),
+.cal-cell:has(.cb.on.is-end){
+  background: rgba(244,196,48,0.06) !important;
+  position: relative;
+}
+.cal-cell:has(.cb.on.is-start)::before{
+  content: 'START';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(244,196,48,0.85);
+  background: rgba(11,15,31,0.92);
+  padding: 1.5px 4px;
+  border-radius: 3px;
+  z-index: 2;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.cal-cell:has(.cb.on.is-end):not(:has(.cb.on.is-start))::before{
+  content: 'END';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(232,194,93,0.85);
+  background: rgba(11,15,31,0.92);
+  padding: 1.5px 4px;
+  border-radius: 3px;
+  z-index: 2;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Add top padding to grid so START/END labels don't get clipped */
+.cal-grid{
+  padding-top: 6px;
+}
+
+/* === end v55 === */
+
 </style>
 </head>
 <body>
@@ -5968,6 +6222,14 @@ body{
           <span class="vcb-emoji vcb-l">💬</span>
           <span class="vcb-text">한마디 한마디가 모여, 일하는 방식이 됩니다</span>
           <span class="vcb-emoji vcb-r">✨</span>
+        </div>
+        <div class="voice-rule-callout">
+          <span class="vrc-icon">🎯</span>
+          <div class="vrc-text">
+            <strong>공감이 높은 의견</strong>은 우리 조직의 <strong>그라운드룰 후보</strong>로 선정됩니다
+            <span class="vrc-arrow">→</span>
+            <span class="vrc-link">RULE!</span> 에서 확인 가능
+          </div>
         </div>
         <div class="voice-categories phone-row" id="voiceCategories">
           <div class="cat-card phone" data-cat="theme1" data-theme="1">
@@ -6983,7 +7245,7 @@ function showToast(label, msg, kind='gold'){
 (function setupCalendar(){
   // Schedule data — only July has program scheduled; other months can be added later
   const SCHEDULE_2026 = {
-    7: { talk: [6, 24], play: [6, 31], rule: [20, 31] },
+    7: { talk: [6, 24], play: [13, 24], rule: [20, 31] },
     // 8: { ... }, 9: { ... }, etc. — empty for now (placeholder months)
   };
 
@@ -7258,9 +7520,15 @@ document.querySelectorAll('.btn-comment-post').forEach(btn => {
       if (cnt) cnt.textContent = parseInt(cnt.textContent, 10) + 1;
       input.value = '';
       // Mission 3 — 구성원 메시지 쓰기 (accumulate +200P per message)
-      bumpTaskAccum(3, 1);
-      bumpParticipationDay();
-      showToast('의견 등록', '익명(판다)으로 의견이 등록되었습니다. +200P', 'gold');
+      // Only counts toward monthly mission if message is 30+ characters
+      if (txt.length >= 30){
+        bumpTaskAccum(3, 1);
+        bumpParticipationDay();
+        showToast('의견 등록', '익명(판다)으로 의견이 등록되었습니다. +200P', 'gold');
+      } else {
+        // Posted but too short for mission points
+        showToast('의견 등록', '30자 이상 작성 시 미션 포인트가 적립됩니다.', 'gold');
+      }
     }
 
     sendBtn.addEventListener('click', submit);
